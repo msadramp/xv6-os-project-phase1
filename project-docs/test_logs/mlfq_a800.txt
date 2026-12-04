@@ -1,0 +1,45 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ mlfqtest
+mlfqtest: aging threshold A = 800 ticks, measurement window = 300 ticks
+mlfqtest: expected run time about 1920 ticks (1 tick ~ 0.1 s)
+
+[t=+400] snapshot by P1 -- all jobs start in queue 3 (FCFS), sh in queue 1
+PID  PPID  STATE     SIZE    QUEUE   WAIT  BURST  CONF  RTIME  NAME
+1    0     SLEEPING  16384   1-RR    0     2      50    0      init
+2    1     SLEEPING  20480   1-RR    0     2      50    0      sh
+3    2     SLEEPING  24576   3-FCFS  0     2      50    0      mlfqtest
+4    3     RUNNING   24576   3-FCFS  0     10     80    400    mlfqtest
+5    3     RUNNABLE  24576   3-FCFS  400   8      60    0      mlfqtest
+6    3     RUNNABLE  24576   3-FCFS  400   12     90    0      mlfqtest
+[t=+800] P2 (pid 5) promoted: queue 3-FCFS -> 2-SJF
+[t=+809] P3 (pid 6) promoted: queue 3-FCFS -> 2-SJF
+
+[t=+1200] snapshot by P2 -- P2,P3 aged into queue 2; P1 waits in queue 3
+PID  PPID  STATE     SIZE    QUEUE   WAIT  BURST  CONF  RTIME  NAME
+1    0     SLEEPING  16384   1-RR    0     2      50    0      init
+2    1     SLEEPING  20480   1-RR    0     2      50    0      sh
+3    2     SLEEPING  24576   3-FCFS  0     2      50    0      mlfqtest
+4    3     RUNNABLE  24576   3-FCFS  400   10     80    800    mlfqtest
+5    3     RUNNING   24576   2-SJF   0     8      60    228    mlfqtest
+6    3     RUNNABLE  24576   2-SJF   4     12     90    172    mlfqtest
+[t=+1603] P1 (pid 4) promoted: queue 3-FCFS -> 2-SJF
+
+[t=+1611] snapshot by P2 -- all jobs in queue 2 (SJF); compare RTIME
+PID  PPID  STATE     SIZE    QUEUE   WAIT  BURST  CONF  RTIME  NAME
+1    0     SLEEPING  16384   1-RR    0     2      50    0      init
+2    1     SLEEPING  20480   1-RR    0     2      50    0      sh
+3    2     SLEEPING  24576   3-FCFS  0     2      50    0      mlfqtest
+4    3     RUNNABLE  24576   2-SJF   2     10     80    802    mlfqtest
+5    3     RUNNING   24576   2-SJF   0     8      60    472    mlfqtest
+6    3     RUNNABLE  24576   2-SJF   0     12     90    337    mlfqtest
+
+=== SJF level results (measurement window of 300 ticks) ===
+JOB  PID  BURST  CONF  CPU-TICKS  MEASURED  EXPECTED  QUEUE
+P1   4    10     80    97         32.3%    31.5%    2-SJF
+P2   5    8      60    182        60.6%    61.0%    2-SJF
+P3   6    12     90    21         7.0%     7.4%     2-SJF
+mlfqtest: done
+$ 

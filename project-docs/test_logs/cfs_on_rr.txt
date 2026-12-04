@@ -1,0 +1,13 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ cfstest
+cfstest: scheduler = RR, 3 children, 300 ticks
+
+CHILD NICE WEIGHT CPU-TICKS  COUNT     SHARE%  CFS-SHARE%  RATIO(c0/ci)  CFS-RATIO
+0     0    1024   100        307387    33.33   42.97       1.00          1.00
+1     0    1024   100        297358    33.33   42.97       1.03          1.00
+2     5    335    100        305883    33.33   14.05       1.00          3.05
+cfstest: done
+$ 

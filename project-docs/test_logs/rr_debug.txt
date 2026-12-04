@@ -1,0 +1,37 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ cfstest -t 25 0 0
+cfstest: scheduler = RR, 2 children, 25 ticks
+[tick] cpu 0 pid 4 ran 1 ticks of its quantum
+[tick] cpu 0 pid 4 ran 2 ticks of its quantum
+[tick] cpu 0 pid 4 ran 3 ticks of its quantum
+[tick] cpu 0 pid 4 ran 4 ticks of its quantum
+[tick] cpu 0 pid 4 ran 5 ticks of its quantum
+[tick] cpu 0 pid 5 ran 1 ticks of its quantum
+[tick] cpu 0 pid 5 ran 2 ticks of its quantum
+[tick] cpu 0 pid 5 ran 3 ticks of its quantum
+[tick] cpu 0 pid 5 ran 4 ticks of its quantum
+[tick] cpu 0 pid 5 ran 5 ticks of its quantum
+[tick] cpu 0 pid 4 ran 1 ticks of its quantum
+[tick] cpu 0 pid 4 ran 2 ticks of its quantum
+[tick] cpu 0 pid 4 ran 3 ticks of its quantum
+[tick] cpu 0 pid 4 ran 4 ticks of its quantum
+[tick] cpu 0 pid 4 ran 5 ticks of its quantum
+[tick] cpu 0 pid 5 ran 1 ticks of its quantum
+[tick] cpu 0 pid 5 ran 2 ticks of its quantum
+[tick] cpu 0 pid 5 ran 3 ticks of its quantum
+[tick] cpu 0 pid 5 ran 4 ticks of its quantum
+[tick] cpu 0 pid 5 ran 5 ticks of its quantum
+[tick] cpu 0 pid 4 ran 1 ticks of its quantum
+[tick] cpu 0 pid 4 ran 2 ticks of its quantum
+[tick] cpu 0 pid 4 ran 3 ticks of its quantum
+[tick] cpu 0 pid 4 ran 4 ticks of its quantum
+[tick] cpu 0 pid 4 ran 5 ticks of its quantum
+
+CHILD NICE WEIGHT CPU-TICKS  COUNT     SHARE%  CFS-SHARE%  RATIO(c0/ci)  CFS-RATIO
+0     0    1024   15         42569     60.00   50.00       1.00          1.00
+1     0    1024   10         28291     40.00   50.00       1.50          1.00
+cfstest: done
+$ 

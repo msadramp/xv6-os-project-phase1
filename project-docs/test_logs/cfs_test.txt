@@ -1,0 +1,18 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ps
+PID  PPID  STATE     SIZE    NICE  WEIGHT  VRUNTIME  RTIME  NAME
+1    0     SLEEPING  16384   0     1024    0         0      init
+2    1     SLEEPING  20480   0     1024    0         0      sh
+3    2     RUNNING   24576   0     1024    0         0      ps
+$ cfstest
+cfstest: scheduler = CFS, 3 children, 300 ticks
+
+CHILD NICE WEIGHT CPU-TICKS  COUNT     SHARE%  CFS-SHARE%  RATIO(c0/ci)  CFS-RATIO
+0     0    1024   130        414406    43.33   42.97       1.00          1.00
+1     0    1024   128        426264    42.66   42.97       0.97          1.00
+2     5    335    42         135924    14.00   14.05       3.04          3.05
+cfstest: done
+$ 
