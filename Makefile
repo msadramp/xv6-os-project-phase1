@@ -13,6 +13,7 @@ OBJS = \
   $K/main.o \
   $K/vm.o \
   $K/proc.o \
+  $K/sched.o \
   $K/swtch.o \
   $K/trampoline.o \
   $K/trap.o \
@@ -79,6 +80,29 @@ CFLAGS += -fno-builtin-free
 CFLAGS += -fno-builtin-memcpy -Wno-main
 CFLAGS += -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf
 CFLAGS += -I.
+
+# ---- Scheduler selection -------------------------------------------------
+# make qemu SCHEDULER=RR | MLFQ | CFS        (default RR)
+# Optional: AGING=<ticks> (MLFQ aging threshold, default 800),
+#           SCHED_DEBUG=1 (print per-tick / aging messages on the console).
+SCHEDULER ?= RR
+ifeq ($(filter $(SCHEDULER),RR MLFQ CFS),)
+$(error SCHEDULER must be RR, MLFQ or CFS (got '$(SCHEDULER)'))
+endif
+CFLAGS += -DSCHED_$(SCHEDULER)
+ifdef AGING
+CFLAGS += -DAGING_THRESHOLD=$(AGING)
+endif
+ifdef SCHED_DEBUG
+CFLAGS += -DSCHED_DEBUG
+endif
+
+# make does not notice when only a -D flag changes, so record the current
+# configuration in .schedconfig and make every object depend on it. Switching
+# SCHEDULER (or AGING) then rebuilds everything automatically -- forgetting
+# 'make clean' can no longer leave a kernel with mixed schedulers.
+SCHEDCONFIG := $(SCHEDULER) $(AGING) $(SCHED_DEBUG)
+$(shell echo '$(SCHEDCONFIG)' | cmp -s - .schedconfig || echo '$(SCHEDCONFIG)' > .schedconfig)
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
 # Disable PIE when possible (for Ubuntu 16.10 toolchain)
@@ -108,6 +132,14 @@ _%: %.o $(ULIB) $U/user.ld
 	$(LD) $(LDFLAGS) -T $U/user.ld -o $@ $< $(ULIB)
 	$(OBJDUMP) -S $@ > $*.asm
 	$(OBJDUMP) -t $@ | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $*.sym
+
+# Programs that also link the table-printing helpers in user/pslib.c.
+# (A static pattern rule: it overrides the generic _% rule for these only.)
+PSLIB_PROGS = $U/_ps $U/_pstest $U/_mlfqtest $U/_cfstest
+$(PSLIB_PROGS): $U/_%: $U/%.o $U/pslib.o $(ULIB) $U/user.ld
+	$(LD) $(LDFLAGS) -T $U/user.ld -o $@ $< $U/pslib.o $(ULIB)
+	$(OBJDUMP) -S $@ > $U/$*.asm
+	$(OBJDUMP) -t $@ | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $U/$*.sym
 
 $U/usys.S : $U/usys.pl
 	perl $U/usys.pl > $U/usys.S
@@ -151,6 +183,13 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+	$U/_ps\
+	$U/_pstest\
+	$U/_mlfqtest\
+	$U/_cfstest\
+
+# every object depends on the scheduler configuration (see .schedconfig)
+$(OBJS) $(ULIB) $U/pslib.o $(patsubst $U/_%,$U/%.o,$(UPROGS)): .schedconfig
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
@@ -161,7 +200,7 @@ clean:
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
 	$K/kernel fs.img \
-	mkfs/mkfs .gdbinit \
+	mkfs/mkfs .gdbinit .schedconfig \
         $U/usys.S \
 	$(UPROGS)
 

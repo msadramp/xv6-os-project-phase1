@@ -81,8 +81,10 @@ usertrap(void)
   if (killed(p))
     kexit(-1);
 
-  // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2)
+  // give up the CPU if this is a timer interrupt and the scheduling
+  // policy says so (quantum / time slice used up, or a higher-priority
+  // MLFQ queue has work).
+  if (which_dev == 2 && sched_should_yield())
     yield();
 
   prepare_return();
@@ -154,7 +156,7 @@ kerneltrap()
   }
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0)
+  if (which_dev == 2 && myproc() != 0 && sched_should_yield())
     yield();
 
   // the yield() may have caused some traps to occur,
@@ -172,6 +174,9 @@ clockintr()
     wakeup(&ticks);
     release(&tickslock);
   }
+
+  // per-tick scheduler accounting: running time, quantum, vruntime, aging.
+  sched_tick();
 
   // ask for the next timer interrupt. this also clears
   // the interrupt request. 1000000 is about a tenth

@@ -110,3 +110,38 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+// int getprocs(struct pinfo *buf, int max);
+uint64
+sys_getprocs(void)
+{
+  uint64 buf; // user-space address: never dereferenced directly!
+  int max;
+
+  argaddr(0, &buf);
+  argint(1, &max);
+  return kgetprocs(buf, max);
+}
+
+// int setsjf(int pid, int burst, int confidence);   (MLFQ test helper)
+uint64
+sys_setsjf(void)
+{
+  int pid, burst, confidence;
+
+  argint(0, &pid);
+  argint(1, &burst);
+  argint(2, &confidence);
+  return ksetsjf(pid, burst, confidence);
+}
+
+// int setnice(int pid, int nice);
+uint64
+sys_setnice(void)
+{
+  int pid, nice;
+
+  argint(0, &pid);
+  argint(1, &nice);
+  return ksetnice(pid, nice);
+}

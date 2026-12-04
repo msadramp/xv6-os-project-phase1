@@ -56,6 +56,7 @@ procinit(void)
     p->state = UNUSED;
     p->kstack = KSTACK((int)(p - proc));
   }
+  schedinit();
 }
 
 // Must be called with interrupts disabled,
@@ -124,6 +125,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  sched_proc_init(p); // scheduling fields: queue, nice, vruntime, ...
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -225,6 +227,7 @@ userinit(void)
 
   p->cwd = namei("/");
 
+  p->queue = Q_RR; // init is an exception: it starts in the RR queue
   p->state = RUNNABLE;
 
   release(&p->lock);
@@ -288,6 +291,11 @@ kfork(void)
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
+
+  // The shell is the only process init forks, so "child of init" means
+  // "the shell": it is the second exception and starts in the RR queue.
+  if (p == initproc)
+    np->queue = Q_RR;
 
   pid = np->pid;
 
@@ -418,6 +426,27 @@ kwait(uint64 addr)
   }
 }
 
+// Switch from this CPU's scheduler to process p, and come back when p
+// gives up the CPU. Caller holds p->lock and p is RUNNABLE.
+static void
+run(struct cpu *c, struct proc *p)
+{
+  // Switch to chosen process.  It is the process's job
+  // to release its lock and then reacquire it
+  // before jumping back to us.
+  p->state = RUNNING;
+  sched_dispatch(p); // new quantum, waiting time back to 0
+  c->proc = p;
+  swtch(&c->context, &p->context);
+
+  // Don't re-enable interrupts on release.
+  mycpu()->intena = 0;
+
+  // Process is done running for now.
+  // It should have changed its p->state before coming back.
+  c->proc = 0;
+}
+
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
@@ -442,26 +471,25 @@ scheduler(void)
     intr_off();
 
     int found = 0;
+#ifdef SCHED_RR
+    // Round Robin: xv6's original circular scan of the process table.
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
-
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
+        run(c, p);
         found = 1;
       }
       release(&p->lock);
     }
+#else
+    // MLFQ / CFS: the policy in sched.c chooses the process.
+    // sched_pick() returns it with p->lock already held.
+    if ((p = sched_pick()) != 0) {
+      run(c, p);
+      found = 1;
+      release(&p->lock);
+    }
+#endif
     if (found == 0) {
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
@@ -588,6 +616,7 @@ wakeup(void *chan)
       // go to sleep, also set it back to RUNNING.
       if (p->state == SLEEPING) {
         p->state = RUNNABLE;
+        sched_wakeup(p);
       }
     }
     release(&p->lock);
@@ -612,6 +641,7 @@ kkill(int pid)
       if (p->state == SLEEPING) {
         // Wake process from sleep().
         p->state = RUNNABLE;
+        sched_wakeup(p);
       }
       release(&p->lock);
       return 0;
@@ -698,6 +728,122 @@ procdump(void)
     else
       state = "???";
     printk("%d %s %s", p->pid, state, p->name);
+#if defined(SCHED_MLFQ)
+    printk(" queue=%d wait=%d burst=%d conf=%d rtime=%d", p->queue + 1, p->wait,
+           p->burst, p->confidence, p->rtime);
+#elif defined(SCHED_CFS)
+    printk(" nice=%d vruntime=%ld rtime=%d", p->nice,
+           p->vruntime / VRT_SCALE, p->rtime);
+#endif
     printk("\n");
   }
+}
+
+// getprocs() system call: copy information about up to max processes
+// that are not UNUSED into the user array at address addr.
+// Returns the number of entries written, or -1 on error.
+//
+// Locking:
+//  * wait_lock is taken first and then p->lock, the same order as kwait(),
+//    because p->parent is protected by wait_lock.
+//  * Only one p->lock is held at a time (the parent's pid is read after
+//    releasing the child's lock; wait_lock keeps the parent from being
+//    freed in between).
+//  * copyout() may need to allocate memory / fault in pages, so it is never
+//    called with a spinlock held: each entry is first copied into the
+//    kernel variable 'pi', the locks are released, and then copyout() runs.
+//    (A whole kernel array struct pinfo[NPROC] would be ~5 KB, bigger than
+//    the 4 KB kernel stack, so we copy one entry at a time.)
+int
+kgetprocs(uint64 addr, int max)
+{
+  struct proc *me = myproc();
+  struct proc *p, *pp;
+  struct pinfo pi;
+  int n = 0;
+
+  if (max < 0 || (max > 0 && addr == 0))
+    return -1;
+
+  for (p = proc; p < &proc[NPROC] && n < max; p++) {
+    acquire(&wait_lock);
+    acquire(&p->lock);
+    if (p->state == UNUSED) {
+      release(&p->lock);
+      release(&wait_lock);
+      continue;
+    }
+    memset(&pi, 0, sizeof(pi));
+    pi.pid = p->pid;
+    pi.state = p->state;
+    pi.sz = p->sz;
+    safestrcpy(pi.name, p->name, sizeof(pi.name));
+    pi.queue = p->queue;
+    pi.wait = p->wait;
+    pi.burst = p->burst;
+    pi.confidence = p->confidence;
+    pi.nice = p->nice;
+    pi.weight = p->weight;
+    pi.vruntime = p->vruntime;
+    pi.rtime = p->rtime;
+    pp = p->parent;
+    release(&p->lock);
+
+    pi.ppid = 0; // init has no parent
+    if (pp) {
+      acquire(&pp->lock);
+      pi.ppid = pp->pid;
+      release(&pp->lock);
+    }
+    release(&wait_lock);
+
+    // No locks held now: safe to copy to user memory.
+    if (copyout(me->pagetable, me->sz, addr + n * sizeof(pi), (char *)&pi,
+                sizeof(pi)) < 0)
+      return -1;
+    n++;
+  }
+  return n;
+}
+
+// Helper for testing the SJF level: set burst estimate and confidence.
+int
+ksetsjf(int pid, int burst, int confidence)
+{
+  struct proc *p;
+
+  if (pid <= 0 || burst < 1 || confidence < 0 || confidence > 100)
+    return -1;
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->pid == pid && p->state != UNUSED) {
+      p->burst = burst;
+      p->confidence = confidence;
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
+  return -1;
+}
+
+// setnice() system call: change the nice value (and so the CFS weight).
+int
+ksetnice(int pid, int nice)
+{
+  struct proc *p;
+
+  if (pid <= 0 || nice < NICE_MIN || nice > NICE_MAX)
+    return -1;
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->pid == pid && p->state != UNUSED) {
+      p->nice = nice;
+      p->weight = nice_weight(nice);
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
+  return -1;
 }

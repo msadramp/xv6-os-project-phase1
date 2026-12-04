@@ -103,6 +103,20 @@ void            yield(void);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
+int             kgetprocs(uint64, int);
+int             ksetsjf(int, int, int);
+int             ksetnice(int, int);
+
+// sched.c
+struct proc;
+void            schedinit(void);
+void            sched_proc_init(struct proc *);
+void            sched_wakeup(struct proc *);
+void            sched_dispatch(struct proc *);
+struct proc    *sched_pick(void);
+void            sched_tick(void);
+int             sched_should_yield(void);
+int             nice_weight(int);
 
 // swtch.S
 void            swtch(struct context*, struct context*);

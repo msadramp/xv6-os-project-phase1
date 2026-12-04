@@ -21,3 +21,6 @@
 #define SYS_mkdir  20
 #define SYS_close  21
 #define SYS_sync   22
+#define SYS_getprocs 23 // Part 1: copy the process table to user space
+#define SYS_setsjf   24 // Part 2 helper: set burst/confidence of a process
+#define SYS_setnice  25 // Part 3: set the nice value of a process

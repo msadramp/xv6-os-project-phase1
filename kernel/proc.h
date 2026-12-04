@@ -24,6 +24,7 @@ struct cpu {
   struct context context; // swtch() here to enter scheduler().
   int noff;               // Depth of push_off() nesting.
   int intena;             // Were interrupts enabled before push_off()?
+  int rr_last;            // MLFQ: index in proc[] of the last RR process run
 };
 
 extern struct cpu cpus[NCPU];
@@ -76,7 +77,9 @@ struct trapframe {
   /* 280 */ uint64 t6;
 };
 
-enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
+// enum procstate now lives in pinfo.h so user programs (ps) can share it.
+#include "pinfo.h"
+#include "sched.h"
 
 // Per-process state
 struct proc {
@@ -88,6 +91,21 @@ struct proc {
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
+
+  // Scheduling fields (also protected by p->lock).
+  int rtime;            // total ticks spent RUNNING (statistics)
+  int qticks;           // ticks used in the current quantum / time slice
+  // MLFQ
+  int queue;            // current queue: Q_RR, Q_SJF or Q_FCFS
+  uint qentry;          // tick at which the process last entered its queue
+  int wait;             // ticks spent RUNNABLE since last run / promotion
+  int burst;            // estimated burst time (SJF level)
+  int confidence;       // confidence in the estimate, 0..100 (SJF level)
+  // CFS
+  int nice;             // -20 .. 19
+  int weight;           // derived from nice through nice_to_weight[]
+  uint64 vruntime;      // virtual runtime, scaled by VRT_SCALE
+  int slice;            // time slice (ticks) computed when dispatched
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
