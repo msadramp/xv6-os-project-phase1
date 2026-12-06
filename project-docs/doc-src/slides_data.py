@@ -7,7 +7,7 @@ SLIDES = [
         subtitle="Operating Systems, Project Phase 1  -  getprocs/ps, MLFQ, CFS (bonus)",
         bullets=["Amirkabir University of Technology, Computer Engineering",
                  "Course: Operating Systems (Dr. Taheri Javan), Fall 1405",
-                 "Presenter: <your name / student ID>"],
+                 "Team: Mohammad Sadra Mohammad Pour (40331425), Sana Abdali Hassanvand (40431502)"],
         say=("Good morning. In this project I extended xv6, a small teaching operating system from MIT, "
              "in three ways: I added a new system call that lets user programs see the process table, "
              "I replaced the default Round Robin scheduler with a three-level Multi-Level Feedback Queue, "

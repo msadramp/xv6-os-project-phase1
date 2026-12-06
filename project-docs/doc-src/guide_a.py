@@ -24,13 +24,14 @@ def title_page(b):
         "**Course context (from the assignment PDF).** Amirkabir University of Technology, Faculty of Computer "
         "Engineering, Operating Systems, Dr. Taheri Javan, first semester 1405-1406. Groups of at most 2; an in-person "
         "or online defence where every member must be able to explain the code; Part 3 (CFS) is a bonus.",
-        "**Companion files** (folder `deliverables/`): `Proj_StuId.zip` (submission: only changed/added xv6 files), "
+        "**Team:** Mohammad Sadra Mohammad Pour (40331425) and Sana Abdali Hassanvand (40431502).",
+        "**Companion files** (folder `deliverables/`): `Proj_40331425.zip` (submission: only changed/added xv6 files), "
         "`Project_Report.pdf` (the written report the assignment asks for), `Presentation.pptx` (slides with "
         "speaker notes), `test_logs/` (raw output of every test run), `src/` (scripts that generate these documents). "
-        "The modified xv6 source tree with full git history is in `xv6-riscv/` (branch `os-proj-phase1`).")
+        "The modified xv6 source tree with full git history is in `xv6-riscv/` (branch `main`), published at github.com/msadramp/xv6-os-project-phase1.")
     b.raw(Spacer(1, 8 * mm))
-    b.call("rec", "Rename `Proj_StuId.zip` to use your real student ID before uploading (e.g. `Proj_9931000.zip`), "
-           "and put your name on the title slide of the presentation and the report.")
+    b.call("rec", "The submission zip is `Proj_40331425.zip` (one upload per team). If your TA wants both IDs in the name, "
+           "rename it to `Proj_40331425_40431502.zip`. Both names are on the report and the title slide.")
 
 
 def how_to_use(b):
@@ -103,8 +104,8 @@ def ch_summary(b, R):
                     "**3.04** (expected 3.06). Same test on RR: **33.3%** each.",
                     "The submission zip, unpacked over a fresh clone of xv6, builds for all three schedulers and boots."])
     b.h2("Important things missing from the materials")
-    b.call("assume", ["Your **student ID and name** were not provided: the zip is named `Proj_StuId.zip` and the slides contain "
-                      "a placeholder. Fill these in.",
+    b.call("assume", ["The assignment format is `Proj_StuId.zip` but does not say whose ID a team uses: the zip is named "
+                      "`Proj_40331425.zip`; ask the TA if both IDs are wanted.",
                       "The assignment says 'explain in the report' in several places but gives **no report template**. "
                       "`Project_Report.pdf` is written in English in a standard academic structure; translate or adapt it if your "
                       "course expects Persian.",
@@ -327,7 +328,7 @@ Ctrl+P  -> kernel process dump (procdump)        Ctrl+A then X -> quit QEMU""", 
         "rebuild. Running `make clean` as the assignment says is still fine.")
     b.h2("Submission rules from the assignment")
     b.bl(["Fork or clone xv6-riscv and keep your git commit history.",
-          "Upload `Proj_StuId.zip` containing **only** the xv6 files you changed or added (provided: 19 files).",
+          "Upload `Proj_StuId.zip` (here `Proj_40331425.zip`) containing **only** the xv6 files you changed or added (provided: 19 files).",
           "Individual or groups of at most 2; every member must be able to explain all code in the defence.",
           "One user-level test program per part, added to `UPROGS` in the Makefile (pstest, mlfqtest, cfstest; plus ps)."])
 

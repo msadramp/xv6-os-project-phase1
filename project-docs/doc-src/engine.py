@@ -89,7 +89,7 @@ class Doc(BaseDocTemplate):
     def __init__(self, path, title, **kw):
         super().__init__(path, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
                          topMargin=20 * mm, bottomMargin=18 * mm, title=title,
-                         author="OS Project Phase 1", **kw)
+                         author="Mohammad Sadra Mohammad Pour, Sana Abdali Hassanvand", **kw)
         self.doc_title = title
         fr = Frame(self.leftMargin, self.bottomMargin, self.width, self.height, id="f")
         self.addPageTemplates([PageTemplate("main", [fr], onPage=self._decor)])

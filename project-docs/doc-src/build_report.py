@@ -16,13 +16,13 @@ b.raw(Paragraph("Operating Systems - Project Phase 1", S["h2"]))
 b.raw(Paragraph("Project Report", st))
 b.raw(Paragraph("getprocs system call &amp; ps, MLFQ scheduler, CFS scheduler (bonus) on xv6-RISC-V", S["h2"]))
 b.raw(Spacer(1, 10 * mm))
-b.table([["Student", "&lt;name&gt; - &lt;student ID&gt;"], ["Course", "Operating Systems, Dr. Taheri Javan"],
+b.table([["Team member 1", "Mohammad Sadra Mohammad Pour - 40331425"], ["Team member 2", "Sana Abdali Hassanvand - 40431502"], ["Course", "Operating Systems, Dr. Taheri Javan"],
          ["University", "Amirkabir University of Technology, Computer Engineering"], ["Semester", "Fall 1405"],
          ["Base code", "mit-pdos/xv6-riscv, commit fa2ddcb"]], [40, 130], header=False)
 b.p("**Abstract.** Three extensions to xv6 were implemented and evaluated: (1) a `getprocs` system call and a `ps` "
     "program; (2) a three-level MLFQ scheduler (Round Robin, approximate SJF with confidence, FCFS) with aging; (3) a "
     "simplified Completely Fair Scheduler with `setnice`. The scheduler is selected at compile time. All parts work with "
-    "one and with several CPUs; xv6's `usertests` pass under every scheduler with 3 CPUs, and measured CPU shares match "
+    "one and with several CPUs; xv6's `usertests` pass under every scheduler with both 1 and 3 CPUs, and measured CPU shares match "
     "the theoretical models (SJF within ~1%, CFS weight ratio 3.04 vs 3.06).")
 
 b.h1("Design overview")
@@ -102,8 +102,10 @@ b.fig(grouped_bars("cfstest nice 0/0/5", ["nice 0", "nice 0", "nice 5"], [43.3, 
 b.h1("Testing summary")
 b.table([["Test", "Result"],
          ["Build RR / MLFQ / CFS (-Werror); zip over fresh clone", "OK"],
-         ["pstest (14 checks) on RR, MLFQ, CFS", "all pass"],
-         ["usertests -q, 3 CPUs, RR / MLFQ / CFS", "ALL TESTS PASSED (each)"],
+         ["pstest (14 checks) on RR, MLFQ, CFS x CPUS=1 and 3", "all pass"],
+         ["usertests -q on RR, MLFQ, CFS x CPUS=1 and 3", "ALL TESTS PASSED (each)"],
+         ["usertests reparent x10, CFS, 1 CPU (after fix)", "10/10 pass"],
+         ["cfstest 0 0 0 5 5 5, CFS, 3 CPUs", "25.2/25.1/25.0/8.2 vs 25.1/8.2"],
          ["mlfqtest, 1 CPU, aging 800", "promotions at 800 / 1603; shares as predicted"],
          ["cfstest CFS vs RR, 1 CPU", "3.04 vs 3.06; RR 33% each"],
          ["RR trace (SCHED_DEBUG=1)", "context switch every 5 ticks"]], [110, 60])
