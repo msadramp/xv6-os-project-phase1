@@ -41,5 +41,8 @@
 #define VRT_SCALE 1000     // vruntime is stored multiplied by this (no floats)
 #define CFS_PERIOD 12      // L: scheduling period, in ticks
 #define CFS_MIN_GRAN 2     // min_gran: smallest allowed time slice, in ticks
+// A new process starts one min_gran slice (of a nice-0 process) after
+// min_vruntime ("START_DEBIT", as in Linux). See sched_proc_init().
+#define CFS_START_DEBIT ((uint64)CFS_MIN_GRAN * VRT_SCALE)
 
 #endif // SCHED_H

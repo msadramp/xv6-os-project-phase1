@@ -105,7 +105,7 @@ def ch_analysis(b):
         "struct pinfo has extra fields (nice, weight, vruntime, rtime) beyond those required.",
         "A helper system call `setsjf(pid, burst, confidence)` exists for testing (the assignment allows this).",
         "RR build uses the 5-tick quantum too.",
-        "CFS: child nice = 0 (not inherited); min_vruntime is monotonic and updated at dispatch; weight sum includes RUNNING processes on other CPUs.",
+        "CFS: child nice = 0 (not inherited); a new process starts at min_vruntime + one min_gran slice (START_DEBIT, as in Linux; the plain rule starved init, found by usertests reparent on 1 CPU); min_vruntime is monotonic and updated at dispatch; weight sum includes RUNNING processes on other CPUs.",
         "`AGING=` and `SCHED_DEBUG=1` Makefile options are extras for demos; defaults follow the assignment (800, no prints).",
         "Code targets the current MIT xv6-riscv (pause/kfork/printk names)."])
     b.h2("If your course repository is an older xv6-riscv")
@@ -283,6 +283,11 @@ def ch_exam(b):
          "Computing the exact minimum during wakeup would require locking other processes while holding the waking one "
          "(two process locks). A monotonic global updated when the minimum is dispatched gives the same guarantee "
          "approximately, under a leaf lock."),
+        ("Advanced", "Why does a new process start at min_vruntime + a small debit, not exactly at min_vruntime?",
+         "vruntime only grows on clock ticks. Processes that fork and exit within one tick are never charged. With newcomers "
+         "placed exactly at min_vruntime, there was always one at the minimum, so min_vruntime stopped advancing and init "
+         "(woken just above it) starved. Zombies filled proc[] and fork failed (usertests reparent, CPUS=1). The debit (one "
+         "min_gran slice, like Linux's START_DEBIT) keeps min_vruntime moving, so everyone eventually runs."),
         ("Advanced", "What is the complexity of your CFS pick, and why is it acceptable?",
          "O(NPROC) = 64 per decision. Linux uses a red-black tree (O(log n)) because it may have thousands of tasks; the "
          "assignment explicitly accepts a linear scan."),

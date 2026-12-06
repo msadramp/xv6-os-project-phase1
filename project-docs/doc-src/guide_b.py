@@ -102,14 +102,21 @@ getprocs:
           "Extra columns appear automatically: MLFQ builds show QUEUE/WAIT/BURST/CONF/RTIME, CFS builds show "
           "NICE/WEIGHT/VRUNTIME/RTIME (the same `-DSCHED_xxx` flag reaches user code)."])
     b.h2("Step 6 - the test program pstest")
-    b.p("pstest builds a known family: child A sleeps (`pause(1000)`), child B spins (RUNNING/RUNNABLE), child C forks a "
+    b.p("pstest builds a known family: child A blocks reading an empty pipe (SLEEPING), child B spins (RUNNING/RUNNABLE), child C forks a "
         "grandchild D and both sleep; D's pid is sent to the parent through a pipe. It then runs `ps` (fork+exec) for a "
         "visual comparison with Ctrl+P and performs automatic checks:")
     b.code(R["part1"], "Real output: ps and pstest on the RR kernel, 3 CPUs (test_logs/part1_rr3.txt)")
     b.call("fact", "Result: 14/14 checks pass. pstest also passed on the MLFQ and CFS kernels with 3 CPUs "
            "(first lines of test_logs/usertests_mlfq.txt and usertests_cfs.txt). Ctrl+P lists the same processes as ps.")
-    b.call("assume", "The assignment's test asks for children 'in sleep state'. In this xv6 version the user-level sleep "
-           "call is named `pause(ticks)` (the kernel's `sleep` is an internal function). The test uses `pause`.")
+    b.call("fact", "Why child A waits on a pipe and not in `pause()`: the final check found that with CPUS=1 child A was "
+           "sometimes RUNNABLE instead of SLEEPING. The reason: `pause(n)` sleeps on `&ticks`, and every clock tick wakes "
+           "ALL pausing processes so they can re-check the time and go back to sleep. On one CPU the spinning child B holds "
+           "the CPU for up to 5 ticks, so A can sit in RUNNABLE until it gets the CPU. Ordinary xv6 behaves the same, so "
+           "this was a test bug, not a kernel bug. An empty pipe only wakes its reader when data arrives, so A is reliably "
+           "SLEEPING. Good exam question: 'is a process in pause() always SLEEPING?' (No: it is woken every tick.)")
+    b.call("fact", "After the fix pstest passes 14/14 on RR, MLFQ and CFS with both CPUS=1 and CPUS=3. On MLFQ with "
+           "CPUS=1 it takes about 160 s: new processes start in the non-preemptive FCFS queue behind the spinning child B, "
+           "so pstest and ps only get the CPU after aging (800 ticks) promotes them. That is the spec's convoy effect.")
 
 
 def ch_part2(b, R):
@@ -131,7 +138,7 @@ def ch_part2(b, R):
     b.h2("Constants: kernel/sched.h")
     b.code(src("kernel/sched.h", "// ---------------- Round Robin", "#define DEFAULT_CONFIDENCE 50 // initial confidence of a new process"), "kernel/sched.h (MLFQ part)")
     b.h2("Initial values and the two exceptions")
-    b.code(src("kernel/sched.c", "void\nsched_proc_init(struct proc *p)", "  p->vruntime = cfs_min(); // = max(0, min_vruntime)\n}"), "kernel/sched.c - called by allocproc() with p->lock held")
+    b.code(src("kernel/sched.c", "void\nsched_proc_init(struct proc *p)", "  p->vruntime = cfs_min() + CFS_START_DEBIT;\n}"), "kernel/sched.c - called by allocproc() with p->lock held")
     b.p("Every new process starts in `Q_FCFS` with burst 2 and confidence 50 (assignment defaults); `qentry` records "
         "the tick it entered the queue. The exceptions are handled in proc.c:")
     b.code("""// userinit(): the very first process
@@ -299,6 +306,16 @@ def ch_part3(b, R):
            "Linux, a global **monotonic** `cfs_min_vruntime` is kept: whenever `cfs_pick()` dispatches a process (which has "
            "the smallest vruntime among RUNNABLE ones), the global value is raised to that vruntime, never lowered. It is "
            "protected by a leaf lock `cfs_lock`. It can lag slightly behind the exact minimum, which is harmless.")
+    b.call("fact", "**A bug found in the final check, and its fix (START_DEBIT).** The first version placed a new process at "
+           "exactly min_vruntime. xv6's own `usertests reparent` (fork a child, the child forks and exits, 200 times) then "
+           "failed about 1 run in 5 on CFS with CPUS=1, while RR always passed. Why: vruntime only grows when a clock tick "
+           "lands on a running process, and these processes live less than one tick, so they are never charged. A newcomer was "
+           "always sitting exactly at min_vruntime, so min_vruntime never advanced. init had been charged a little earlier, "
+           "so it was just above the minimum and never got the CPU. The zombies it should reap filled the 64-slot proc[] "
+           "table and fork() failed. Fix, as in Linux: a new process starts at min_vruntime + CFS_START_DEBIT (one "
+           "min_gran slice of a nice-0 process, 2 x 1000). Every newcomer is now slightly behind, min_vruntime keeps "
+           "advancing, and init gets its turn. After the fix reparent passed 10/10 runs and usertests passed fully. "
+           "Woken processes still use the rule from the assignment (max(own, min_vruntime)).")
     b.h3("Accounting and preemption")
     b.p("In `sched_tick()` the running process gets `vruntime += 1024*1000/weight`; `sched_should_yield()` returns true "
         "when `qticks >= slice`. A linear scan of 64 slots replaces Linux's red-black tree (O(n) vs O(log n)), which the "
@@ -312,6 +329,10 @@ def ch_part3(b, R):
     b.h2("Results")
     b.code(R["cfs"], "Real output: SCHEDULER=CFS CPUS=1, $ cfstest  (test_logs/cfs_test.txt)")
     b.code(R["cfsrr"], "Real output: the same program on SCHEDULER=RR CPUS=1 (test_logs/cfs_on_rr.txt)")
+    b.call("warn", "Run these tests with more busy children than CPUs. With CPUS=3 and 3 children each child has its "
+           "own CPU, nothing is shared, and every child shows about 33% on any scheduler. That is correct, not a bug. "
+           "Measured on CFS with CPUS=3 and `cfstest 0 0 0 5 5 5`: nice-0 children 25.11% each (expected 25.11%), "
+           "nice-5 children 8.22% each (expected 8.21%), ratio 2.94-3.19 (expected 3.05). The same applies to mlfqtest: run it with CPUS=1.")
     b.fig(grouped_bars("cfstest, nice 0 / 0 / 5, 300 ticks", ["child 0 (nice 0)", "child 1 (nice 0)", "child 2 (nice 5)"],
                        [43.3, 42.7, 14.0], [33.3, 33.3, 33.3], "CFS kernel", "RR kernel", ymax=50),
           "Figure 7.2 - CPU share per child: CFS follows the weights (expected 43.0 / 43.0 / 14.1), RR splits equally.")

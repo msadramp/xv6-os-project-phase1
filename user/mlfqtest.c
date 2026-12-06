@@ -144,6 +144,8 @@ main(int argc, char *argv[])
   printf("mlfqtest: aging threshold A = %d ticks, measurement window = %d "
          "ticks\n",
          A, window);
+  printf("mlfqtest: note: run with CPUS=1; with 3 or more CPUs every job has "
+         "its own CPU\n          and nothing has to be shared\n");
   printf("mlfqtest: expected run time about %d ticks (1 tick ~ 0.1 s)\n",
          2 * A + 20 + window);
 

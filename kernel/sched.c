@@ -146,7 +146,13 @@ sched_proc_init(struct proc *p)
   // CFS
   p->nice = 0;
   p->weight = NICE_0_WEIGHT;
-  p->vruntime = cfs_min(); // = max(0, min_vruntime)
+  // New process: min_vruntime plus a small debit. Without the debit, a
+  // stream of short-lived processes (fork, exit within one tick, so never
+  // charged) always has a newcomer sitting exactly at min_vruntime, so
+  // min_vruntime stops advancing and a woken process just above it (e.g.
+  // init, which must reap zombies) starves. Found by usertests 'reparent'
+  // with CPUS=1: zombies filled proc[] and fork() failed.
+  p->vruntime = cfs_min() + CFS_START_DEBIT;
 }
 
 // p went SLEEPING -> RUNNABLE. Caller holds p->lock.

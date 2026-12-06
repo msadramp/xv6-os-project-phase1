@@ -183,7 +183,7 @@ SLIDES = [
                  "Each tick: vruntime += 1 x 1024 / w (scaled x1000, integers only)",
                  "Pick the RUNNABLE process with the smallest vruntime (tie -> smaller PID)",
                  "Time slice = max(min_gran = 2, L = 12 x w / sum w)",
-                 "New/woken process: vruntime = max(own, min_vruntime); setnice(pid, nice)"],
+                 "Woken: max(own, min_vruntime); new: min_vruntime + 1 slice (START_DEBIT); setnice"],
         say=("CFS imagines an ideal CPU that runs all n ready processes at the same time, each at 1 over n speed. "
              "To approximate it, each process has a virtual runtime that grows more slowly for heavier, more important "
              "processes. The scheduler always picks the smallest vruntime, which is the process that has received the "

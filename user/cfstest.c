@@ -73,6 +73,8 @@ main(int argc, char *argv[])
   printf("cfstest: scheduler = RR");
 #endif
   printf(", %d children, %d ticks\n", n, duration);
+  printf("cfstest: note: shares only differ when there are more children than "
+         "CPUs\n         (use CPUS=1, or e.g. 'cfstest 0 0 0 5 5 5' on 3 CPUs)\n");
 
   pipe(fds);
   int start = uptime() + 10; // common start tick

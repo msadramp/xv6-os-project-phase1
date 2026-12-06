@@ -1,0 +1,36 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ pstest
+pstest: my pid is 3
+
+--- ps output (compare with Ctrl+P) ---
+PID  PPID  STATE     SIZE    QUEUE   WAIT  BURST  CONF  RTIME  NAME
+1    0     SLEEPING  16384   1-RR    0     2      50    0      init
+2    1     SLEEPING  20480   1-RR    0     2      50    0      sh
+3    2     SLEEPING  28672   3-FCFS  0     2      50    0      pstest
+4    3     SLEEPING  28672   3-FCFS  0     2      50    0      pstest
+5    3     RUNNABLE  28672   3-FCFS  0     2      50    1611   pstest
+6    3     SLEEPING  28672   2-SJF   0     2      50    0      pstest
+7    6     SLEEPING  28672   2-SJF   0     2      50    0      pstest
+8    3     RUNNING   24576   2-SJF   0     2      50    0      ps
+
+--- checks ---
+  [PASS] getprocs(buf, NPROC) returns all processes (>= 7)
+  [PASS] init (pid 1) has ppid 0
+  [PASS] caller sees itself as RUNNING
+  [PASS] name is 'pstest'
+  [PASS] child A: ppid = pstest, state SLEEPING
+  [PASS] child B: ppid = pstest, state RUNNING/RUNNABLE
+  [PASS] child C: ppid = pstest
+  [PASS] grandchild D: ppid = child C
+  [PASS] getprocs(buf, 2) returns exactly 2
+  [PASS] getprocs(buf, 1000) returns the real count, not 1000
+  [PASS] getprocs(buf, 0) returns 0
+  [PASS] getprocs(buf, -1) returns -1
+  [PASS] getprocs(NULL, 5) returns -1
+  [PASS] getprocs(<unmapped address>, 5) returns -1
+
+pstest: ALL TESTS PASSED
+$ 

@@ -86,8 +86,10 @@ b.bl(["Fields `nice` (default 0), `weight` (Linux table: nice 0 = 1024, 5 = 335,
       "Each tick: `vruntime += 1024 * 1000 / weight` (fixed point, scale 1000, multiply before dividing).",
       "`cfs_pick`: smallest vruntime among RUNNABLE (tie: smaller PID); slice = max(2, 12 x w / Σw) over RUNNABLE+RUNNING; "
       "yield when the slice is used.",
-      "New and woken processes: vruntime = max(own, min_vruntime); min_vruntime is a monotonic global raised at each dispatch "
-      "(leaf lock), which avoids locking other processes during wakeup.",
+      "Woken processes: vruntime = max(own, min_vruntime). New processes: min_vruntime + one min_gran slice (START_DEBIT, as "
+      "in Linux). Without the debit, a stream of short-lived processes held min_vruntime still and starved init "
+      "(usertests reparent failed about 1 run in 5 on 1 CPU); with it, 10/10 runs pass. min_vruntime is a monotonic global "
+      "raised at each dispatch (leaf lock), which avoids locking other processes during wakeup.",
       "`setnice(pid, nice)` returns 0, or -1 for an unknown pid / nice outside -20..19; Ctrl+P shows nice and vruntime."])
 b.code(R["cfs"], "cfstest on CFS (1 CPU)")
 b.code(R["cfsrr"], "the same test on RR (1 CPU)")

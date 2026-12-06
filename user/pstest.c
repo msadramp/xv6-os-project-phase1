@@ -1,7 +1,7 @@
 // pstest -- test program for Part 1 (getprocs system call and ps).
 //
 // 1. Creates a small family of processes:
-//      pstest ─┬─ child A : sleeps (pause)          -> SLEEPING
+//      pstest ─┬─ child A : blocks reading an empty pipe -> SLEEPING
 //              ├─ child B : busy loop                -> RUNNING/RUNNABLE
 //              └─ child C : forks grandchild D, both sleep
 //    and runs ps so you can compare with Ctrl+P.
@@ -39,15 +39,22 @@ main(void)
 {
   int me = getpid();
   int a, b, c, d = 0, n, i;
-  int fds[2];
+  int fds[2], blk[2];
 
   printf("pstest: my pid is %d\n", me);
 
   // ---- create the processes ----
+  // Child A blocks on an empty pipe. (pause() is not used here: a process
+  // in pause() is woken on every clock tick to re-check the time, so on a
+  // single CPU it can briefly be RUNNABLE when the snapshot is taken.)
+  pipe(blk);
   if ((a = fork()) == 0) {
-    pause(1000);
+    char ch;
+    close(blk[1]);
+    read(blk[0], &ch, 1); // never returns until killed: parent keeps blk[1]
     exit(0);
   }
+  close(blk[0]);
   if ((b = fork()) == 0) {
     for (;;) // spin until killed
       ;
@@ -118,6 +125,7 @@ main(void)
   kill(b);
   kill(c);
   kill(d); // D was reparented to init when C died, or dies here
+  close(blk[1]);
   wait(0);
   wait(0);
   wait(0);
