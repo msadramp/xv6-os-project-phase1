@@ -30,4 +30,4 @@ Inside xv6: `ps`, `pstest`, `mlfqtest`, `cfstest`, `usertests -q`; Ctrl+P prints
 - CFS: nice 0 vs nice 5 work ratio 3.04 (theory 1024/335 = 3.06); Round Robin gives equal shares.
 
 ## Documentation
-`project-docs/` contains the report, a full study guide, the presentation and raw test logs.
+`project-docs/` contains the project report (`Project_Report.pdf`) and the raw output of every test run (`test_logs/`).
