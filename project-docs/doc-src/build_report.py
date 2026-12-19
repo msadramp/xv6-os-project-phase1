@@ -19,9 +19,9 @@ BLUE = colors.HexColor('#1a5fb4'); ORANGE = colors.HexColor('#fdf0dc'); OEDGE = 
 LBLUE = colors.HexColor('#e3eefb'); GREY = colors.HexColor('#f3f4f6')
 
 ss = getSampleStyleSheet()
-body = ParagraphStyle('b', parent=ss['BodyText'], fontName='Helvetica', fontSize=9.2, leading=12.4, spaceAfter=4)
+body = ParagraphStyle('b', parent=ss['BodyText'], fontName='Helvetica', fontSize=9, leading=11.5, spaceAfter=3)
 small = ParagraphStyle('s', parent=body, fontSize=8, leading=10)
-h1 = ParagraphStyle('h1', parent=ss['Heading1'], fontName='Helvetica-Bold', fontSize=13.5, textColor=BLUE, spaceBefore=8, spaceAfter=4)
+h1 = ParagraphStyle('h1', parent=ss['Heading1'], fontName='Helvetica-Bold', fontSize=12.5, textColor=BLUE, spaceBefore=6, spaceAfter=3)
 h2 = ParagraphStyle('h2', parent=ss['Heading2'], fontName='Helvetica-Bold', fontSize=10.5, spaceBefore=5, spaceAfter=2)
 title = ParagraphStyle('t', parent=ss['Title'], fontName='Helvetica-Bold', fontSize=20, textColor=BLUE, alignment=0, spaceAfter=2)
 sub = ParagraphStyle('st', parent=body, fontName='Helvetica-Bold', fontSize=11.5, leading=15)
@@ -73,8 +73,8 @@ def architecture():
     return d
 
 def bench_chart(meds):
-    d = Drawing(480, 150)
-    bc = VerticalBarChart(); bc.x = 40; bc.y = 25; bc.width = 300; bc.height = 110
+    d = Drawing(480, 118)
+    bc = VerticalBarChart(); bc.x = 40; bc.y = 18; bc.width = 300; bc.height = 92
     bc.data = [[meds[(1, 1)][1] / 1000, meds[(10, 1)][1] / 1000], [meds[(1, 4)][1] / 1000, meds[(10, 4)][1] / 1000]]
     bc.categoryAxis.categoryNames = ['1 server', '10 servers']; bc.categoryAxis.labels.fontSize = 8; bc.categoryAxis.labels.fontName = 'Helvetica'; bc.valueAxis.labels.fontName = 'Helvetica'
     bc.valueAxis.valueMin = 0; bc.valueAxis.labels.fontSize = 7; bc.valueAxis.valueMax = 600; bc.valueAxis.valueStep = 100
@@ -82,12 +82,12 @@ def bench_chart(meds):
     bc.barLabelFormat = '%.0fk'; bc.barLabels.fontSize = 7; bc.barLabels.fontName = 'Helvetica'; bc.barLabels.nudge = 6
     d.add(bc)
     d.add(String(12, 80, 'records/s', fontSize=7, textAnchor='middle', angle=90))
-    lg = Legend(); lg.x = 360; lg.y = 115; lg.fontSize = 8; lg.fontName = 'Helvetica'; lg.alignment = 'right'
+    lg = Legend(); lg.x = 360; lg.y = 100; lg.fontSize = 8; lg.fontName = 'Helvetica'; lg.alignment = 'right'
     lg.colorNamePairs = [(colors.HexColor('#9ec5f0'), '1 worker'), (BLUE, '4 workers')]; d.add(lg)
-    d.add(String(360, 75, f'S4 (1 server)   = {meds[(1,1)][0]/meds[(1,4)][0]:.2f}', fontSize=8))
-    d.add(String(360, 62, f'S4 (10 servers) = {meds[(10,1)][0]/meds[(10,4)][0]:.2f}', fontSize=8))
-    d.add(String(360, 45, 'median of 3 trials,', fontSize=7, fillColor=colors.grey))
-    d.add(String(360, 35, '20 000 records/server', fontSize=7, fillColor=colors.grey))
+    d.add(String(360, 62, f'S4 (1 server)   = {meds[(1,1)][0]/meds[(1,4)][0]:.2f}', fontSize=8))
+    d.add(String(360, 50, f'S4 (10 servers) = {meds[(10,1)][0]/meds[(10,4)][0]:.2f}', fontSize=8))
+    d.add(String(360, 34, 'median of 3 trials,', fontSize=7, fillColor=colors.grey))
+    d.add(String(360, 24, '20 000 records/server', fontSize=7, fillColor=colors.grey))
     return d
 
 def footer(canvas, doc):
@@ -109,12 +109,12 @@ def main():
 
     s = []
     s += [P('Operating Systems - Final Project', sub), P('Project Report', title),
-          P('Multi-Server Log Collection and Parallel Processing System (C11, POSIX threads, processes, pipes)', sub), Spacer(1, 5)]
+          P('Multi-Server Log Collection and Parallel Processing System', sub), Spacer(1, 5)]
     s.append(table([['Team member 1', 'Mohammad Sadra Mohammad Pour - 40331425'], ['Team member 2', 'Sana Abdali - 40431501'],
                     ['Course', 'Operating Systems, Dr. Taheri Javan - Amirkabir University of Technology'],
                     ['Scope', 'the 19 STUDENT regions of src/student.c, plus tests/extra.c, tests/integration.py and new Makefile targets']],
                    [32 * mm, 142 * mm], header=False))
-    s.append(Spacer(1, 4))
+    s.append(Spacer(1, 2))
     s.append(P('<b>Abstract.</b> All required functions were implemented: a bounded two-lane priority queue, a per-server-locked rule engine, '
                'worker threads, generator child processes, a separate alert process fed through an anonymous pipe, and a coordinator with '
                'synchronous signal handling and an ordered shutdown. The public test, 268 added unit checks and 15 end-to-end scenarios pass; '
@@ -190,10 +190,8 @@ def main():
                     ['5', C('print_summary') + ' (elapsed CLOCK_MONOTONIC time, ' + C('getrusage(RUSAGE_SELF)') + ' CPU and peak RSS), then ' + C('input_free') + ', ' + C('engine_destroy') + ', ' + C('queue_destroy') + '. Exit 0 for a normal or requested stop, 1 for a failure.']],
                    [8 * mm, 166 * mm]))
     s.append(Spacer(1, 3))
-    s.append(P('Partial startup failures follow the same path: flags record what was initialized, and only those parts are undone. Without '
-               'the generator binary the collector prints ' + C('failed=1') + ' and exits with 1 in about 50 ms. During a requested stop, '
-               'records not yet received may be lost (as the handout allows), but every accepted record is processed exactly once '
-               '(' + C('accepted == processed') + ' in every stop test).'))
+    s.append(P('Partial startup failures take the same path; flags record what exists and only that is undone (missing generator: '
+               + C('failed=1') + ', exit 1, ~50 ms). On a requested stop every accepted record is processed exactly once.'))
 
     s.append(P('Real bug found and fixed', h2))
     s.append(P('<b>Symptom.</b> With Ctrl+C on the whole process group, the generators die from SIGINT at the same time as the collector. '
@@ -206,13 +204,14 @@ def main():
                'also found a data race in our <i>test harness</i> (a plain ' + C('int done') + ' flag polled by the main thread), fixed with '
                + C('_Atomic') + '; no race was reported in ' + C('student.c') + '.'))
 
-    s.append(P('Tests', h2))
-    s.append(table([['Test', 'What it shows'],
-                    ['make test (public)', 'priority/fairness order B, C, D, A, E'],
-                    ['tests/extra.c (15 groups, 268 checks)', 'exact 3:1 pattern and FIFO; streak reset; one lane using the full shared capacity; blocking on full/empty + wake-up by close; 8 producers x 8 consumers, capacity 1/8/64, every record exactly once; window edge at exactly 10 s; cooldown at exactly 60 s; no extension on suppression; exact matching; concurrent engine counters; 8 threads x 500 pipe events; byte-by-byte and split events; truncated/invalid events; EPIPE after the reader dies; children normal/stopped/failing, no zombies'],
-                    ['tests/integration.py (15 scenarios)', 'per-server totals/ERROR/WARN equal to the xorshift reference; ALERT lines = alert counters; capacity 1; 0 records; paced; 64 workers; rich workload; 500 000 records; SIGTERM (handout command, stops in 0.14 s); group SIGINT; SIGTERM 50 ms after start; missing generator binary'],
-                    ['make tsan / asan, valgrind', 'no data races, no memory errors, no leaks (project-docs/test_logs)']],
-                   [48 * mm, 126 * mm]))
+    s.append(P('<b>Tests.</b> Besides the public test, ' + C('tests/extra.c') + ' (268 checks) covers the 3:1 pattern and per-lane FIFO, '
+               'one lane using the whole shared capacity, blocking on a full/empty queue and wake-up by close, 8 producers x 8 consumers '
+               'at capacity 1/8/64 (every record exactly once), the window edge at exactly 10 s and the cooldown at exactly 60 s with an '
+               'injected clock, concurrent engine counters, 8 threads x 500 pipe events, byte-by-byte and split events, truncated/invalid '
+               'events, EPIPE after the reader dies, and normal/stopped/failing children with no zombies. ' + C('tests/integration.py')
+               + ' (15 scenarios) checks exact per-server counts against the generator sequence, one ALERT line per alert, capacity 1, '
+               '0 records, 64 workers, SIGTERM, group SIGINT and a missing generator. TSan, ASan/UBSan and valgrind are clean '
+               '(' + C('make check') + ', ' + C('project-docs/test_logs') + ').'))
 
     s.append(P('6. Performance', h1))
     s.append(P('Environment: Linux 6.18 (cloud VM), 4 vCPU Intel Xeon @ 2.10 GHz (1 thread per core), 16 GB RAM, GCC 13.3 with -O2. '
@@ -245,7 +244,7 @@ def main():
                'workers and %.0fk / %.0fk / %.0fk with 8. With capacity 1 every push and pop goes to sleep and needs a wake-up, so extra '
                'workers do not help (S = %.2f); a larger buffer absorbs bursts and lets producers and consumers run at the same time. '
                'Peak RSS is about 15-17 MB in every configuration: the queue (2 x 256 x 212 bytes) is tiny next to the thread stacks and the '
-               'C library, and memory does not grow with the number of records.'
+               'C library, and it does not grow with the number of records.'
                % (pr(4,1), pr(4,16), pr(4,256), pr(8,1), pr(8,16), pr(8,256), float(prs[(10,4,1)]['speedup_vs_1']))))
 
     s.append(P('7. Team contributions and use of AI', h1))
@@ -265,10 +264,9 @@ def main():
                'It drafted the implementation of the student regions in ' + C('src/student.c') + ', the added tests (' + C('tests/extra.c')
                + ', ' + C('tests/integration.py') + '), the README section and this report, and ran the builds, tests, sanitizers and '
                'benchmarks whose real output is in ' + C('project-docs/test_logs') + ', ' + C('results.csv') + ', ' + C('benchmark_results/')
-               + ' and ' + C('pressure_results/') + '. Example requests: "implement the project requirements", "add tests for the 10 s and '
-               '60 s edges and for fragmented pipe events". Each member is responsible for explaining, running and modifying the parts '
+               + ' and ' + C('pressure_results/') + '. Each member is responsible for explaining, running and modifying the parts '
                'listed in the table above; the full walkthrough we studied is in ' + C('project-docs/Study_Guide.pdf') + '.'))
-    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=20 * mm,
+    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=13 * mm, bottomMargin=18 * mm,
                             title='OS Final Project - Report', author='Mohammad Pour, Abdali')
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
     print('wrote', OUT)
