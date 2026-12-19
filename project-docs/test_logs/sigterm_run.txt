@@ -1,0 +1,20 @@
+$ ./bin/collector 4 1 2 100000 0 123 20000 & pid=$!; sleep 1; kill -TERM "$pid"; wait "$pid"; echo $?
+READY
+ALERT server=3 rule=LOGIN time_ns=957246340453
+ALERT server=1 rule=ERROR time_ns=957306945867
+ALERT server=2 rule=ERROR time_ns=957490916710
+ALERT server=4 rule=ERROR time_ns=957531322601
+SERVER 1 total=13 errors=7 warns=1 error_alerts=1 error_suppressed=2 login_alerts=0 login_suppressed=0
+SERVER 2 total=16 errors=7 warns=3 error_alerts=1 error_suppressed=2 login_alerts=0 login_suppressed=0
+SERVER 3 total=13 errors=3 warns=5 error_alerts=0 error_suppressed=0 login_alerts=1 login_suppressed=1
+SERVER 4 total=13 errors=5 warns=3 error_alerts=1 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 5 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 6 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 7 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 8 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 9 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 10 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SUMMARY accepted=55 processed=55 peak=2 interrupted=1 failed=0 seconds=1.126493 cpu_seconds=0.011680 rss_kb=2092
+[1]+  Done                    ./bin/collector 4 1 2 100000 0 123 20000
+exit=0
+leftover loggen processes: 0

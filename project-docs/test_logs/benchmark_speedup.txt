@@ -1,0 +1,2 @@
+1 server(s): speedup S4=0.233 (median times)
+10 server(s): speedup S4=3.617 (median times)

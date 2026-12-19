@@ -1,0 +1,121 @@
+$ ./bin/collector 1 1 2 20 0 123 0
+READY
+ALERT server=1 rule=ERROR time_ns=956089859697
+ALERT server=1 rule=LOGIN time_ns=956089963176
+SERVER 1 total=20 errors=9 warns=3 error_alerts=1 error_suppressed=4 login_alerts=1 login_suppressed=0
+SERVER 2 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 3 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 4 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 5 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 6 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 7 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 8 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 9 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SERVER 10 total=0 errors=0 warns=0 error_alerts=0 error_suppressed=0 login_alerts=0 login_suppressed=0
+SUMMARY accepted=20 processed=20 peak=2 interrupted=0 failed=0 seconds=0.020861 cpu_seconds=0.002336 rss_kb=1964
+exit=0
+
+$ ./bin/collector 10 4 2 100 0 123 0
+READY
+ALERT server=7 rule=LOGIN time_ns=956114969374
+ALERT server=1 rule=ERROR time_ns=956115207704
+ALERT server=5 rule=LOGIN time_ns=956115310795
+ALERT server=4 rule=ERROR time_ns=956115527931
+ALERT server=3 rule=LOGIN time_ns=956115871590
+ALERT server=7 rule=ERROR time_ns=956115949020
+ALERT server=2 rule=ERROR time_ns=956116263841
+ALERT server=6 rule=LOGIN time_ns=956116425853
+ALERT server=2 rule=LOGIN time_ns=956116699336
+ALERT server=5 rule=ERROR time_ns=956116790418
+ALERT server=6 rule=ERROR time_ns=956116792705
+ALERT server=8 rule=ERROR time_ns=956116943281
+ALERT server=10 rule=ERROR time_ns=956116964346
+ALERT server=4 rule=LOGIN time_ns=956117166469
+ALERT server=1 rule=LOGIN time_ns=956117278220
+ALERT server=10 rule=LOGIN time_ns=956117389209
+ALERT server=3 rule=ERROR time_ns=956117882899
+ALERT server=9 rule=ERROR time_ns=956118784356
+ALERT server=8 rule=LOGIN time_ns=956118821019
+ALERT server=9 rule=LOGIN time_ns=956119784049
+SERVER 1 total=100 errors=39 warns=27 error_alerts=1 error_suppressed=34 login_alerts=1 login_suppressed=21
+SERVER 2 total=100 errors=40 warns=27 error_alerts=1 error_suppressed=35 login_alerts=1 login_suppressed=14
+SERVER 3 total=100 errors=34 warns=38 error_alerts=1 error_suppressed=29 login_alerts=1 login_suppressed=23
+SERVER 4 total=100 errors=42 warns=26 error_alerts=1 error_suppressed=37 login_alerts=1 login_suppressed=14
+SERVER 5 total=100 errors=33 warns=37 error_alerts=1 error_suppressed=28 login_alerts=1 login_suppressed=22
+SERVER 6 total=100 errors=34 warns=33 error_alerts=1 error_suppressed=29 login_alerts=1 login_suppressed=15
+SERVER 7 total=100 errors=35 warns=31 error_alerts=1 error_suppressed=30 login_alerts=1 login_suppressed=19
+SERVER 8 total=100 errors=41 warns=27 error_alerts=1 error_suppressed=36 login_alerts=1 login_suppressed=15
+SERVER 9 total=100 errors=41 warns=27 error_alerts=1 error_suppressed=36 login_alerts=1 login_suppressed=13
+SERVER 10 total=100 errors=39 warns=28 error_alerts=1 error_suppressed=34 login_alerts=1 login_suppressed=17
+SUMMARY accepted=1000 processed=1000 peak=2 interrupted=0 failed=0 seconds=0.023454 cpu_seconds=0.034475 rss_kb=2076
+exit=0
+
+$ ./bin/collector 10 4 1 2000 0 123 0
+READY
+ALERT server=3 rule=LOGIN time_ns=956141051075
+ALERT server=1 rule=ERROR time_ns=956141351767
+ALERT server=10 rule=ERROR time_ns=956141873543
+ALERT server=10 rule=LOGIN time_ns=956142117896
+ALERT server=8 rule=ERROR time_ns=956142401947
+ALERT server=7 rule=LOGIN time_ns=956142446253
+ALERT server=1 rule=LOGIN time_ns=956142734622
+ALERT server=4 rule=ERROR time_ns=956142841632
+ALERT server=2 rule=ERROR time_ns=956143218868
+ALERT server=5 rule=LOGIN time_ns=956143364061
+ALERT server=8 rule=LOGIN time_ns=956143446681
+ALERT server=4 rule=LOGIN time_ns=956143479355
+ALERT server=3 rule=ERROR time_ns=956143713027
+ALERT server=9 rule=ERROR time_ns=956143865812
+ALERT server=6 rule=LOGIN time_ns=956143989292
+ALERT server=7 rule=ERROR time_ns=956144420608
+ALERT server=6 rule=ERROR time_ns=956144467937
+ALERT server=2 rule=LOGIN time_ns=956144480790
+ALERT server=9 rule=LOGIN time_ns=956144872458
+ALERT server=5 rule=ERROR time_ns=956145594273
+SERVER 1 total=2000 errors=765 warns=613 error_alerts=1 error_suppressed=760 login_alerts=1 login_suppressed=414
+SERVER 2 total=2000 errors=799 warns=618 error_alerts=1 error_suppressed=794 login_alerts=1 login_suppressed=410
+SERVER 3 total=2000 errors=796 warns=605 error_alerts=1 error_suppressed=791 login_alerts=1 login_suppressed=381
+SERVER 4 total=2000 errors=840 warns=585 error_alerts=1 error_suppressed=835 login_alerts=1 login_suppressed=381
+SERVER 5 total=2000 errors=759 warns=614 error_alerts=1 error_suppressed=754 login_alerts=1 login_suppressed=406
+SERVER 6 total=2000 errors=797 warns=602 error_alerts=1 error_suppressed=792 login_alerts=1 login_suppressed=376
+SERVER 7 total=2000 errors=793 warns=611 error_alerts=1 error_suppressed=788 login_alerts=1 login_suppressed=410
+SERVER 8 total=2000 errors=793 warns=594 error_alerts=1 error_suppressed=788 login_alerts=1 login_suppressed=396
+SERVER 9 total=2000 errors=805 warns=584 error_alerts=1 error_suppressed=800 login_alerts=1 login_suppressed=386
+SERVER 10 total=2000 errors=811 warns=614 error_alerts=1 error_suppressed=806 login_alerts=1 login_suppressed=414
+SUMMARY accepted=20000 processed=20000 peak=1 interrupted=0 failed=0 seconds=0.444962 cpu_seconds=0.794431 rss_kb=1948
+exit=0
+
+$ ./bin/collector 10 4 256 1000 0 123 0
+READY
+ALERT server=3 rule=LOGIN time_ns=956585195461
+ALERT server=3 rule=ERROR time_ns=956585262764
+ALERT server=4 rule=ERROR time_ns=956585452946
+ALERT server=4 rule=LOGIN time_ns=956585474104
+ALERT server=5 rule=LOGIN time_ns=956585740909
+ALERT server=5 rule=ERROR time_ns=956585743509
+ALERT server=1 rule=ERROR time_ns=956589063283
+ALERT server=1 rule=LOGIN time_ns=956589102930
+ALERT server=10 rule=ERROR time_ns=956589180997
+ALERT server=10 rule=LOGIN time_ns=956589187648
+ALERT server=6 rule=LOGIN time_ns=956589207924
+ALERT server=6 rule=ERROR time_ns=956589208656
+ALERT server=8 rule=ERROR time_ns=956589252849
+ALERT server=8 rule=LOGIN time_ns=956589265867
+ALERT server=9 rule=ERROR time_ns=956589427022
+ALERT server=9 rule=LOGIN time_ns=956589716740
+ALERT server=2 rule=ERROR time_ns=956589860366
+ALERT server=7 rule=LOGIN time_ns=956589927217
+ALERT server=7 rule=ERROR time_ns=956589952649
+ALERT server=2 rule=LOGIN time_ns=956590428611
+SERVER 1 total=1000 errors=380 warns=302 error_alerts=1 error_suppressed=375 login_alerts=1 login_suppressed=200
+SERVER 2 total=1000 errors=393 warns=309 error_alerts=1 error_suppressed=388 login_alerts=1 login_suppressed=208
+SERVER 3 total=1000 errors=399 warns=296 error_alerts=1 error_suppressed=394 login_alerts=1 login_suppressed=184
+SERVER 4 total=1000 errors=409 warns=286 error_alerts=1 error_suppressed=404 login_alerts=1 login_suppressed=188
+SERVER 5 total=1000 errors=406 warns=299 error_alerts=1 error_suppressed=401 login_alerts=1 login_suppressed=188
+SERVER 6 total=1000 errors=404 warns=291 error_alerts=1 error_suppressed=399 login_alerts=1 login_suppressed=179
+SERVER 7 total=1000 errors=383 warns=304 error_alerts=1 error_suppressed=378 login_alerts=1 login_suppressed=195
+SERVER 8 total=1000 errors=383 warns=291 error_alerts=1 error_suppressed=378 login_alerts=1 login_suppressed=198
+SERVER 9 total=1000 errors=396 warns=288 error_alerts=1 error_suppressed=391 login_alerts=1 login_suppressed=201
+SERVER 10 total=1000 errors=424 warns=297 error_alerts=1 error_suppressed=419 login_alerts=1 login_suppressed=200
+SUMMARY accepted=10000 processed=10000 peak=256 interrupted=0 failed=0 seconds=0.023633 cpu_seconds=0.038807 rss_kb=2092
+exit=0

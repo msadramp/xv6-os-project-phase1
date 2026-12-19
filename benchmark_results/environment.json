@@ -1,0 +1,41 @@
+{
+  "project": ".",
+  "output": "benchmark_results",
+  "servers": [
+    1,
+    5,
+    10
+  ],
+  "workers": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "capacities": [
+    256
+  ],
+  "records": 50000,
+  "trials": 5,
+  "warmups": 1,
+  "seed": 123,
+  "delay_us": 0,
+  "timeout": 180,
+  "profile": "rich",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cpu_quota": null,
+  "memory_limit": null,
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "binary_sha256": {
+    "bin/collector": "5076abb3ad2c6f73a678e84afc931dd0fe42791cff2a058e1e8fdcf6ee6b60fc",
+    "bin/loggen": "34a17b7448a443bf69c19c20b1b2d71e27d9c03c931ee14f2942a40d31db6e16"
+  },
+  "work_us": 0,
+  "note": "Collector CPU/RSS only; wall time includes startup and transport; alert times depend on scheduling."
+}
