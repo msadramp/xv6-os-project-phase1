@@ -110,7 +110,7 @@ def main():
     s = []
     s += [P('Operating Systems - Final Project', sub), P('Project Report', title),
           P('Multi-Server Log Collection and Parallel Processing System (C11, POSIX threads, processes, pipes)', sub), Spacer(1, 5)]
-    s.append(table([['Team member 1', 'Mohammad Sadra Mohammad Pour - 40331425'], ['Team member 2', 'Sana Abdali Hassanvand - 40431502'],
+    s.append(table([['Team member 1', 'Mohammad Sadra Mohammad Pour - 40331425'], ['Team member 2', 'Sana Abdali - 40431501'],
                     ['Course', 'Operating Systems, Dr. Taheri Javan - Amirkabir University of Technology'],
                     ['Scope', 'the 19 STUDENT regions of src/student.c, plus tests/extra.c, tests/integration.py and new Makefile targets']],
                    [32 * mm, 142 * mm], header=False))
@@ -250,18 +250,26 @@ def main():
 
     s.append(P('7. Team contributions and use of AI', h1))
     s.append(table([['Member', 'Contribution'],
-                    ['Mohammad Sadra Mohammad Pour', '[to be completed by the team: parts designed, written, tested and presented]'],
-                    ['Sana Abdali Hassanvand', '[to be completed by the team: parts designed, written, tested and presented]']],
-                   [55 * mm, 119 * mm]))
+                    ['Mohammad Sadra Mohammad Pour (40331425)<br/>Part A: the data path inside the collector',
+                     'Bounded two-lane queue (' + C('queue_init/push/pop/close/destroy') + '), the 3:1 scheduling policy and the starvation '
+                     'argument; worker threads (' + C('worker') + '); rule engine (' + C('engine_init') + ', ' + C('rule_update') + ', '
+                     + C('engine_process') + ', ' + C('engine_destroy') + ') with per-server locks, the 10 s window and the 60 s cooldown; '
+                     'queue and engine unit tests; benchmarks and the performance analysis (section 6).'],
+                    ['Sana Abdali (40431501)<br/>Part B: processes, IPC and shutdown',
+                     'Alert process and pipe (' + C('audit_start/read_loop/send/finish') + '); generator children (' + C('children_spawn/poll/stop/join')
+                     + '); the coordinator ' + C('run_project') + ': signal handling with ' + C('sigtimedwait') + ', startup and shutdown order, '
+                     'partial failures; pipe/children unit tests, the end-to-end tests and the Ctrl+C bug fix (section 5).']],
+                   [52 * mm, 122 * mm]))
     s.append(Spacer(1, 3))
     s.append(P('<b>AI usage statement (required by the course).</b> An AI coding assistant (Claude Code, Anthropic) was used in this phase. '
                'It drafted the implementation of the student regions in ' + C('src/student.c') + ', the added tests (' + C('tests/extra.c')
                + ', ' + C('tests/integration.py') + '), the README section and this report, and ran the builds, tests, sanitizers and '
                'benchmarks whose real output is in ' + C('project-docs/test_logs') + ', ' + C('results.csv') + ', ' + C('benchmark_results/')
                + ' and ' + C('pressure_results/') + '. Example requests: "implement the project requirements", "add tests for the 10 s and '
-               '60 s edges and for fragmented pipe events". [Team: describe here how you reviewed, changed and tested the code yourselves.]'))
+               '60 s edges and for fragmented pipe events". Each member is responsible for explaining, running and modifying the parts '
+               'listed in the table above; the full walkthrough we studied is in ' + C('project-docs/Study_Guide.pdf') + '.'))
     doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=20 * mm,
-                            title='OS Final Project - Report', author='Mohammad Pour, Abdali Hassanvand')
+                            title='OS Final Project - Report', author='Mohammad Pour, Abdali')
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
     print('wrote', OUT)
 
