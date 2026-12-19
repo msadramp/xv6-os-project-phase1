@@ -1,0 +1,50 @@
+mkdir -p bin
+cc -Isrc -std=c11 -O2 -g -Wall -Wextra -Wpedantic  -o bin/collector src/main.c src/student.c src/provided.c -pthread
+cc -Isrc -std=c11 -O2 -g -Wall -Wextra -Wpedantic  -o bin/loggen src/generator.c -pthread
+cc -Isrc -std=c11 -O2 -g -Wall -Wextra -Wpedantic  -o bin/unit tests/unit.c src/student.c src/provided.c -pthread
+./bin/unit
+Public priority and fairness test passed.
+cc -Isrc -std=c11 -O2 -g -Wall -Wextra -Wpedantic  -o bin/extra tests/extra.c src/student.c src/provided.c -pthread
+./bin/extra
+test_priority_pattern              ok
+test_shared_capacity               ok
+test_blocking_and_close            ok
+test_contention                    ok
+ALERT server=3 rule=ERROR time_ns=4000000000
+ALERT server=3 rule=ERROR time_ns=64000000000
+test_error_rule_and_cooldown       ok
+ALERT server=1 rule=ERROR time_ns=10000000001
+ALERT server=2 rule=LOGIN time_ns=110000000001
+test_window_edge                   ok
+ALERT server=6 rule=LOGIN time_ns=50000000000
+ALERT server=7 rule=ERROR time_ns=200000000000
+ALERT server=8 rule=ERROR time_ns=200000000000
+test_rule_matching                 ok
+test_engine_concurrency            ok
+test_audit_concurrent              ok
+test_audit_fragmented              ok
+audit: invalid alert event rejected
+audit: invalid alert event rejected
+test_audit_truncated_invalid       ok
+test_audit_epipe                   ok
+test_children_normal               ok
+test_children_stop                 ok
+test_children_failure              ok
+268 checks, 0 failed
+python3 tests/integration.py
+handout small 1x1 cap2                   ok
+handout 10 servers cap2                  ok
+capacity 1 (max contention)              ok
+sample 10x4 cap256                       ok
+zero records                             ok
+paced producers                          ok
+work_us with 8 workers                   ok
+64 workers                               ok
+rich workload                            ok
+large 10x4 cap256 50k                    ok
+SIGTERM (handout command)                done (0.14s to stop)
+SIGINT to process group (Ctrl+C)         done (0.00s to stop)
+SIGTERM, cap1, 10 servers                done (0.02s to stop)
+SIGTERM right after start                done (0.00s to stop)
+missing generator -> failure             done
+integration: ALL PASSED

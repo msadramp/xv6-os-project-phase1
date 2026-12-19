@@ -31,3 +31,10 @@ Inside xv6: `ps`, `pstest`, `mlfqtest`, `cfstest`, `usertests -q`; Ctrl+P prints
 
 ## Documentation
 `project-docs/` contains the project report (`Project_Report.pdf`) and the raw output of every test run (`test_logs/`).
+
+## Phase 2 (final project): Multi-Server Log Collection and Parallel Processing
+The final project is in [`phase2-log-collector/`](phase2-log-collector/): a C11/POSIX log collector made of generator processes, a bounded two-lane priority queue, worker threads, per-server alert rules and a separate alert process fed through a pipe. To build and test it:
+```bash
+cd phase2-log-collector && make && make check
+```
+See `phase2-log-collector/README.md`, which links the report `phase2-log-collector/project-docs/Project_Report.pdf`.
