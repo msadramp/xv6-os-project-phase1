@@ -1,0 +1,39 @@
+== ASan+UBSan: tests/extra.c ==
+test_priority_pattern              ok
+test_shared_capacity               ok
+test_blocking_and_close            ok
+test_contention                    ok
+test_error_rule_and_cooldown       ok
+test_window_edge                   ok
+test_rule_matching                 ok
+test_engine_concurrency            ok
+test_audit_concurrent              ok
+test_audit_fragmented              ok
+test_audit_truncated_invalid       ok
+test_audit_epipe                   ok
+test_children_normal               ok
+test_children_stop                 ok
+test_children_failure              ok
+268 checks, 0 failed
+== ASan+UBSan: collector 10 4 3 5000 0 123 0 ==
+SUMMARY accepted=50000 processed=50000 peak=3 interrupted=0 failed=0 seconds=0.653240 cpu_seconds=1.466587 rss_kb=18052
+== valgrind memcheck: collector 10 4 8 2000 0 123 0 ==
+ALERT server=1 rule=ERROR time_ns=987976511053
+ALERT server=8 rule=ERROR time_ns=987978936791
+ALERT server=5 rule=ERROR time_ns=987982148981
+ALERT server=10 rule=ERROR time_ns=987984557376
+ALERT server=4 rule=ERROR time_ns=987984587145
+ALERT server=2 rule=ERROR time_ns=987986170804
+ALERT server=7 rule=ERROR time_ns=987987387847
+ALERT server=6 rule=ERROR time_ns=987987592843
+ALERT server=3 rule=ERROR time_ns=987989845356
+ALERT server=9 rule=ERROR time_ns=987992029363
+==9016== HEAP SUMMARY:
+==9016== LEAK SUMMARY:
+==9016==    definitely lost: 0 bytes in 0 blocks
+==9016==    indirectly lost: 0 bytes in 0 blocks
+==9016==      possibly lost: 0 bytes in 0 blocks
+==9016== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+SUMMARY accepted=20000 processed=20000 peak=8 interrupted=0 failed=0 seconds=1.750060 cpu_seconds=2.684828 rss_kb=93548
+==9014== HEAP SUMMARY:
+==9014== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
