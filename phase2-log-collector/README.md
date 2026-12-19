@@ -2,7 +2,12 @@
 
 Operating Systems course project (final project / Phase 2), Amirkabir University of Technology, Dr. Taheri Javan, Fall 1405.
 
-**Team:** Mohammad Sadra Mohammad Pour (40331425) · Sana Abdali Hassanvand (40431502)
+**Team:** Mohammad Sadra Mohammad Pour — محمدصدرا محمدپور (40331425) · Sana Abdali — ثنا ابدالی (40431501)
+
+| Member | Part to explain in the defense |
+|---|---|
+| Mohammad Sadra Mohammad Pour | **Part A, data path:** bounded priority queue, 3:1 anti-starvation policy, workers, rule engine (10 s window, 60 s cooldown, per-server locks), performance analysis |
+| Sana Abdali | **Part B, processes and IPC:** alert process and pipe, generator children (`fork`/`exec`/`waitpid`), `run_project` signals, startup and shutdown order, tests and the Ctrl+C bug fix |
 
 N generator **processes** send log records over localhost TCP to a central collector. The collector puts them in a **bounded two-lane priority queue**, a pool of **worker threads** updates per-server statistics and evaluates two alert rules, and every alert goes through an **anonymous pipe** to a separate **alert process**, the only process that prints `ALERT` lines. A coordinator handles SIGINT/SIGTERM synchronously and shuts everything down in a fixed order.
 
@@ -49,7 +54,7 @@ This prints `interrupted=1 failed=0`, `accepted == processed`, exits with 0 in ~
 S4 = 0.23 with 1 server (a single TCP reader is the bottleneck, so more workers only add lock and futex contention) and S4 = 3.62 with 10 servers. Raw data: `results.csv`, `benchmark_results/`, `pressure_results/`.
 
 ## Documentation
-`project-docs/Project_Report.pdf` is the report (design, starvation argument, locks, pipe and shutdown life cycle, a real bug and its fix, performance analysis, contributions, AI-usage statement). `project-docs/test_logs/` holds the raw output of every test run.
+`project-docs/Study_Guide.pdf` is the study guide for the defense (concepts, code walkthrough, demo, questions and answers, who presents what). `project-docs/Project_Report.pdf` is the report (design, starvation argument, locks, pipe and shutdown life cycle, a real bug and its fix, performance analysis, contributions, AI-usage statement). `project-docs/test_logs/` holds the raw output of every test run.
 
 ---
 
